@@ -1,10 +1,13 @@
 package com.awesomesudoku.solver;
-import java.util.Optional;
 
 import com.awesomesudoku.model.SudokuBoard;
+import java.util.Optional;
 
-public interface SudokuSolver{
-
-    Optional<SudokuBoard> solve(SudokuBoard board);
+public interface SudokuSolver {
     
+/**
+ * Solves the puzzle without changing the original board.
+ * Returns empty if the puzzle has no solution.
+ */
+    Optional<SudokuBoard> solve(SudokuBoard board);
 }
