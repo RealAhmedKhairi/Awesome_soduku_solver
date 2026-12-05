@@ -3,6 +3,8 @@ import java.util.Optional;
 import java.util.concurrent.RecursiveTask;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.ForkJoinPool;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.awesomesudoku.model.SudokuBoard;
 
@@ -45,7 +47,48 @@ public class ParallelSudokuSolver implements SudokuSolver {
         }
         @Override 
         protected SudokuBoard compute(){
-            return null ;
+            if (solved.get()) 
+                return null ;
+            if (depth>=threshold){
+                if(SequentialSudokuSolver.solveFrom(board, solved)){
+                    solved.set(true) ;
+                    return board;
+                }
+                return null ;
+            }
+            int[] cell = SequentialSudokuSolver.findAnEmptyCell(board);
+            if (cell == null ){
+                solved.set(true) ;
+                return board ;
+            }
+            
+            int row = cell[0] ;
+            int col = cell[1] ;
+            List<SolveTask> subTasks = new ArrayList<>();
+
+            for (int digit = 1 ; digit <= SudokuBoard.SIZE ; digit ++ ){
+                if (board.isValidMove(row, col, digit)){
+                    SudokuBoard next = board.clone();
+                    next.set(row, col, digit);
+                    subTasks.add(new SolveTask(next, depth+1 ));
+
+                }
+            }
+            if (subTasks.isEmpty()){
+                return null ;
+            }
+            for (int i = 0 ; i < subTasks.size()-1 ; i++ ){ 
+                subTasks.get(i).fork();
+            }
+            SudokuBoard result = subTasks.get(subTasks.size()-1).compute();
+
+            for (int i = 0 ; i < subTasks.size()-1 ; i++){
+                SudokuBoard subresult = subTasks.get(i).join();
+                if (result==null && subresult!= null)
+                    result = subresult;
+            }
+            return result ;
+
         }
     }
 }
