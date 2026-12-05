@@ -100,7 +100,7 @@ grid[8][8] is the last cell in the last row and last column
 
     // clone method it is very important when we are solving the Sudoku board because we will need to create a copy of the board to try different moves without affecting the original board
     @Override
-    public SudokuBoard clone() {
+    public SudokuBoard clone() {  
         return new SudokuBoard(grid);
     }
 }
