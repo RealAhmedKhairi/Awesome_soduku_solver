@@ -1,5 +1,4 @@
 package com.awesomesudoku.solver;
-import java.lang.classfile.ClassFile.Option;
 import java.util.Optional;
 import java.util.concurrent.RecursiveTask;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -27,7 +26,7 @@ public class ParallelSudokuSolver implements SudokuSolver {
     public Optional<SudokuBoard> solve(SudokuBoard board) {
         SudokuBoard copy = board.clone();
 
-        if(!SequentialSudokuSolver.hasValidClues(board)) 
+        if(!SequentialSudokuSolver.hasValidClues(copy)) 
             return Optional.empty();
 
         solved.set(false);

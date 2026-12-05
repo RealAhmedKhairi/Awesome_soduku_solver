@@ -6,27 +6,6 @@ import com.awesomesudoku.model.SudokuBoard;
 
 public class SequentialSudokuSolver implements SudokuSolver{
 
-    
-    protected static boolean hasValidClues(SudokuBoard board){
-        for(int row = 0; row < SudokuBoard.SIZE; row++){
-            for(int column = 0; column < SudokuBoard.SIZE; column++){
-                int tempValue = board.get(row, column);
-                if (tempValue == 0){
-                    continue;
-                }
-                board.set(row, column, 0);
-                boolean allowed = board.isValidMove(row, column, tempValue);
-                board.set(row, column, tempValue);
-                if (!allowed) {
-                    return false;
-                }
-            }
-            
-        }
-        
-        return true;
-    }
-    
     @Override
     public Optional<SudokuBoard> solve(SudokuBoard board){
         SudokuBoard copy = board.clone();
@@ -41,7 +20,27 @@ public class SequentialSudokuSolver implements SudokuSolver{
 
         return Optional.empty();
     }
-    
+
+    protected static boolean hasValidClues(SudokuBoard board){
+        for(int row = 0; row < SudokuBoard.SIZE; row++){
+            for(int column = 0; column < SudokuBoard.SIZE; column++){
+                int tempValue = board.get(row, column);
+                if (tempValue == 0){
+                    continue;
+                }
+                board.set(row, column, 0);
+                boolean allowed = board.isValidMove(row, column, tempValue);
+                board.set(row, column, tempValue);
+                if (!allowed) {
+                    return false;
+                }
+            }
+
+        }
+
+        return true;
+    }
+
     protected static boolean solveFrom(SudokuBoard board){
 
         int[] cell = findAnEmptyCell(board);
@@ -78,8 +77,6 @@ public class SequentialSudokuSolver implements SudokuSolver{
         int[] cell = findAnEmptyCell(board);
 
         if (cell == null) {
-            // @Mahmoud don't call compareAndSet another time when coding compute()
-            // at depth >= threshold return board 
             return solved.compareAndSet(false, true);
         }
 
