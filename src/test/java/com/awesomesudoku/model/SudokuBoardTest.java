@@ -5,14 +5,27 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SudokuBoardTest {
-    private final SudokuSolver solver = new SequentialSudokuSolver();
 
+
+    
 
 
     private void assertPuzzleSolvesCorrectly(int[][] puzzleValues) {
 
     SudokuBoard original =new sudokusolver(puzzleValues);
     Optional<SudokuBoard> result =solver.solve(original);
+    
+    assertTrue(result.isPresent());
+    SudokuBoard solved =result.get();
+
+    assertEveryUnitHas1To9Once(solved);
+    assertCluesUnchanged(original,solved);
+
+    
+    }
+
+
+
 
     private static void assertEveryUnitHas1To9Once(SudokuBoard solved){
 
@@ -51,6 +64,20 @@ class SudokuBoardTest {
         }
     }
 }
+
+    private static void assertCluesUnchanged(SudokuBoard original, SudokuBoard solved) {
+                for (int row = 0; row < SudokuBoard.SIZE; row++){
+                    for (int col = 0; col < SudokuBoard.SIZE; col++){
+                        int clue =original.git(row,col);
+                        if(clue !=0)
+                          assertEquals(clue,solved.git(row,col));
+
+                    }
+                }
+
+
+
+    }
 
 
 
