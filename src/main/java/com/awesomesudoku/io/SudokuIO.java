@@ -32,6 +32,12 @@ public class SudokuIO {
         SudokuBoard Board = new SudokuBoard(values);
         return Board;
     } 
+
+    public static SudokuBoard loadFromArray(int[][] grid) {
+        SudokuBoard Board = new SudokuBoard(grid);
+        return Board;
+    }
+
     public static void printBoard(SudokuBoard Board) {
         
         for (int r = 0; r < Board.SIZE; r++) {
