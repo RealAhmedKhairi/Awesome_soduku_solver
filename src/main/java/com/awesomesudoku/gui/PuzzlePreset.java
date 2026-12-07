@@ -35,7 +35,7 @@ public enum PuzzlePreset {
     }
 
     public SudokuBoard loadBoard() {
-        return SudokuIO.loadFromResource(resourcePath);
+        return SudokuIO.loadFromFile("src/main/resources" + resourcePath);
     }
 
     @Override
