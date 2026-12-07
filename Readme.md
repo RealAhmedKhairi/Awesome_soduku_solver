@@ -75,7 +75,10 @@ mvn compile
 # Run JUnit 5 tests
 mvn test
 
-# Run the main benchmark/experiment runner (SudokuExperiment)
+# Run the JavaFX GUI (Sequential & Parallel pages + puzzle selector + ms timer)
+mvn javafx:run
+
+# Run the CLI benchmark/experiment runner (SudokuExperiment)
 mvn compile exec:java
 
 # Clean compiled files (target/ directory)
