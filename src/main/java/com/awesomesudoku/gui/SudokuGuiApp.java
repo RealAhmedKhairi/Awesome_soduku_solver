@@ -42,7 +42,6 @@ public class SudokuGuiApp extends Application {
 
         root.setTop(new VBox(navBar, new Separator()));
 
-        // Start directly on the Sequential page
         root.setCenter(sequentialPage);
         seqBtn.setDisable(true);
 
