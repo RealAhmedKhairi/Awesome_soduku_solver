@@ -21,12 +21,16 @@ public class SudokuExperiment {
             "src/main/resources/puzzles/easy/easy3.txt"));
 
     private static final ArrayList<String> mediumPaths = new ArrayList<>(List.of(
-            "src/main/resources/puzzles/medium/medium1.txt"));
+            "src/main/resources/puzzles/medium/medium1.txt",
+            "src/main/resources/puzzles/medium/medium2.txt",
+            "src/main/resources/puzzles/medium/medium3.txt"));
 
     private static final ArrayList<String> hardPaths = new ArrayList<>(List.of(
             "src/main/resources/puzzles/hard/hard1.txt",
             "src/main/resources/puzzles/hard/hard2.txt",
-            "src/main/resources/puzzles/hard/hard3.txt"));
+            "src/main/resources/puzzles/hard/hard3.txt",
+            "src/main/resources/puzzles/hard/hard4.txt",
+            "src/main/resources/puzzles/hard/hard5.txt"));
 
     private static long measureRunTime(SudokuSolver solver, SudokuBoard board) {
         long totalNanos = 0;
@@ -100,7 +104,7 @@ public class SudokuExperiment {
 
         System.out.println("--------------------------------------------------------------------------");
 
-        SudokuBoard hardestBoard = SudokuIO.loadFromFile(hardPaths.get(hardPaths.size() - 1));
+        SudokuBoard hardestBoard = SudokuIO.loadFromFile(hardPaths.get(2));
         long baseSeqNanos = measureRunTime(sequentialSolver, hardestBoard);
 
         System.out.println("\n=== Parallel Threshold Tuning on hard3 ===");
