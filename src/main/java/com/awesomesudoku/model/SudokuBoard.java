@@ -84,7 +84,7 @@ public class SudokuBoard {
     }
 
     @Override
-    public SudokuBoard clone() {
+    public SudokuBoard clone() {  
         return new SudokuBoard(grid);
     }
 }
