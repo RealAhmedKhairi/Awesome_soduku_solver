@@ -1,9 +1,4 @@
-
-import com.awesomesudoku.model.SudokuBoard;
-
+package com.awesomesudoku.model;
 
 class SudokuBoardTest {
-
-
-
 }
