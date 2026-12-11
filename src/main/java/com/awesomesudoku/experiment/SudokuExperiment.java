@@ -56,11 +56,37 @@ public class SudokuExperiment {
         }
     }
 
-    private static void runDifficultyGroup(
+    private record BatchStats(
+            String group,
+            int count,
+            double totalSeqMs,
+            double totalParMs,
+            double minParMs,
+            double maxParMs) {
+
+        double avgSeqMs() {
+            return totalSeqMs / count;
+        }
+
+        double avgParMs() {
+            return totalParMs / count;
+        }
+
+        double batchSpeedup() {
+            return totalSeqMs / totalParMs;
+        }
+    }
+
+    private static BatchStats runDifficultyGroup(
             String difficulty,
             List<String> paths,
             SudokuSolver sequential,
             SudokuSolver parallel) {
+
+        double totalSeqMs = 0;
+        double totalParMs = 0;
+        double minParMs = Double.MAX_VALUE;
+        double maxParMs = 0;
 
         for (String path : paths) {
             String puzzleName = new File(path).getName().replace(".txt", "");
@@ -73,9 +99,29 @@ public class SudokuExperiment {
             double parMs = parNanos / 1_000_000.0;
             double speedup = (double) seqNanos / parNanos;
 
+            totalSeqMs += seqMs;
+            totalParMs += parMs;
+            minParMs = Math.min(minParMs, parMs);
+            maxParMs = Math.max(maxParMs, parMs);
+
             System.out.printf("%-12s | %-10s | %15.3f | %15.3f | %9.2fx%n",
                     puzzleName, difficulty, seqMs, parMs, speedup);
         }
+
+        return new BatchStats(difficulty, paths.size(), totalSeqMs, totalParMs, minParMs, maxParMs);
+    }
+
+    private static void printBatchRow(BatchStats s) {
+        System.out.printf("%-10s | %5d | %12.3f | %12.3f | %11.3f | %11.3f | %10.3f | %10.3f | %9.2fx%n",
+                s.group(),
+                s.count(),
+                s.totalSeqMs(),
+                s.totalParMs(),
+                s.avgSeqMs(),
+                s.avgParMs(),
+                s.minParMs(),
+                s.maxParMs(),
+                s.batchSpeedup());
     }
 
     public static void main(String[] args) {
@@ -98,11 +144,31 @@ public class SudokuExperiment {
                 "Puzzle", "Difficulty", "Sequential (ms)", "Parallel (ms)", "Speedup");
         System.out.println("--------------------------------------------------------------------------");
 
-        runDifficultyGroup("Easy", easyPaths, sequentialSolver, parallelSolver);
-        runDifficultyGroup("Medium", mediumPaths, sequentialSolver, parallelSolver);
-        runDifficultyGroup("Hard", hardPaths, sequentialSolver, parallelSolver);
+        BatchStats easyStats = runDifficultyGroup("Easy", easyPaths, sequentialSolver, parallelSolver);
+        BatchStats medStats = runDifficultyGroup("Medium", mediumPaths, sequentialSolver, parallelSolver);
+        BatchStats hardStats = runDifficultyGroup("Hard", hardPaths, sequentialSolver, parallelSolver);
 
         System.out.println("--------------------------------------------------------------------------");
+
+        BatchStats allStats = new BatchStats(
+                "ALL",
+                easyStats.count() + medStats.count() + hardStats.count(),
+                easyStats.totalSeqMs() + medStats.totalSeqMs() + hardStats.totalSeqMs(),
+                easyStats.totalParMs() + medStats.totalParMs() + hardStats.totalParMs(),
+                Math.min(easyStats.minParMs(), Math.min(medStats.minParMs(), hardStats.minParMs())),
+                Math.max(easyStats.maxParMs(), Math.max(medStats.maxParMs(), hardStats.maxParMs())));
+
+        System.out.println("\n=== Batch-Solving Aggregate Statistics ===");
+        System.out.println("-------------------------------------------------------------------------------------------------------------------");
+        System.out.printf("%-10s | %5s | %12s | %12s | %11s | %11s | %10s | %10s | %10s%n",
+                "Group", "Count", "Seq Tot (ms)", "Par Tot (ms)", "Seq Avg(ms)", "Par Avg(ms)", "Par Min", "Par Max", "Speedup");
+        System.out.println("-------------------------------------------------------------------------------------------------------------------");
+        printBatchRow(easyStats);
+        printBatchRow(medStats);
+        printBatchRow(hardStats);
+        System.out.println("-------------------------------------------------------------------------------------------------------------------");
+        printBatchRow(allStats);
+        System.out.println("-------------------------------------------------------------------------------------------------------------------");
 
         SudokuBoard hardestBoard = SudokuIO.loadFromFile(hardPaths.get(2));
         long baseSeqNanos = measureRunTime(sequentialSolver, hardestBoard);
